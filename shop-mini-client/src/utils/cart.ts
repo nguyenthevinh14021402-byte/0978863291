@@ -1,94 +1,74 @@
-
 import type { Product } from "../data/products";
 
-export interface CartItem {
-  id: number;
-  name: string;
-  price: number;
+export type CartItem = {
+  product: Product;
   quantity: number;
-  stock: number;
-}
+};
 
-// Thêm sản phẩm vào giỏ
+// Thêm sản phẩm vào giỏ hàng
 export function addToCart(
   cart: CartItem[],
   product: Product,
-  quantity: number = 1
+  quantity = 1
 ): CartItem[] {
-  if (quantity <= 0 || product.stock <= 0) {
-    return cart;
-  }
-
   const existing = cart.find(
-    (item) => item.id === product.id
+    (item) => item.product.id === product.id
   );
 
   if (existing) {
     return cart.map((item) =>
-      item.id === product.id
-        ? {
-            ...item,
-            quantity: Math.min(
-              item.quantity + quantity,
-              product.stock
-            )
-          }
+      item.product.id === product.id
+        ? { ...item, quantity: item.quantity + quantity }
         : item
     );
   }
 
-  return [
-    ...cart,
-    {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: Math.min(quantity, product.stock),
-      stock: product.stock
-    }
-  ];
+  return [...cart, { product, quantity }];
+}
+
+// Xóa sản phẩm khỏi giỏ hàng
+export function removeFromCart(
+  cart: CartItem[],
+  productId: number
+): CartItem[] {
+  return cart.filter(
+    (item) => item.product.id !== productId
+  );
 }
 
 // Cập nhật số lượng
 export function updateQuantity(
   cart: CartItem[],
-  id: number,
+  productId: number,
   quantity: number
 ): CartItem[] {
   if (quantity <= 0) {
-    return removeFromCart(cart, id);
+    return removeFromCart(cart, productId);
   }
 
   return cart.map((item) =>
-    item.id === id
-      ? {
-          ...item,
-          quantity: Math.min(quantity, item.stock)
-        }
+    item.product.id === productId
+      ? { ...item, quantity }
       : item
   );
 }
 
-// Xóa sản phẩm
-export function removeFromCart(
-  cart: CartItem[],
-  id: number
-): CartItem[] {
-  return cart.filter((item) => item.id !== id);
-}
-
-// Đếm tổng số lượng sản phẩm
-export function countItems(cart: CartItem[]): number {
+// Đếm số lượng sản phẩm
+export function countItems(
+  cart: CartItem[]
+): number {
   return cart.reduce(
-    (total, item) => total + item.quantity,
+    (sum, item) => sum + item.quantity,
     0
   );
 }
 
 // Tính tổng tiền
-export function calcTotal(cart: CartItem[]): number {
+export function calcTotal(
+  cart: CartItem[]
+): number {
   return cart.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (sum, item) => sum + item.product.price * item.quantity,
     0
   );
 }

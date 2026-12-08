@@ -1,31 +1,29 @@
-
-import type { Product } from "../data/products";
 import ProductCard from "./ProductCard";
+import type { Product } from "../data/products";
 
-interface ProductListProps {
-  products: Product[];
-  onAdd: (product: Product) => void;
-}
+type Props = {
+  title: string;
+  items: Product[];
+};
 
-function ProductList({
-  products,
-  onAdd
-}: ProductListProps) {
-  if (products.length === 0) {
-    return <p>Không tìm thấy sản phẩm.</p>;
-  }
-
+export default function ProductList({ title, items }: Props) {
   return (
-    <div className="product-list">
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          onAdd={onAdd}
-        />
-      ))}
-    </div>
+    <section className="container">
+      <h2 className="section-title">
+        {title} <small>({items.length})</small>
+      </h2>
+
+      {items.length === 0 ? (
+        <p className="empty">
+          Không tìm thấy sản phẩm phù hợp.
+        </p>
+      ) : (
+        <div className="product-grid">
+          {items.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
-
-export default ProductList;

@@ -1,13 +1,13 @@
 
-export interface Product {
+export type Product = {
   id: number;
   name: string;
-  category: string;
   price: number;
-  stock: number;
   image: string;
-  description: string;
-}
+  category: string;
+  stock: number;
+  description?: string;
+};
 
 export const products: Product[] = [
   {
@@ -65,3 +65,4 @@ export const products: Product[] = [
     description: "Thiết bị vệ sinh hồ cá"
   }
 ];
+        

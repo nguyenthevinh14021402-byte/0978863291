@@ -1,10 +1,13 @@
+interface BannerProps {
+  onShopNow: () => void;
+}
 
-function Banner() {
+function Banner({ onShopNow }: BannerProps) {
   return (
     <section className="banner">
-      <h2>Chào mừng đến với ShopMini!</h2>
-      <p>Mua sắm dễ dàng - Giá cả hợp lý</p>
-      <button onClick={() => alert("Chào mừng bạn đến ShopMini!")}>
+      <h2>Khuyến mãi đặc biệt!</h2>
+      <p>Mua sắm ngay hôm nay.</p>
+      <button onClick={onShopNow}>
         Mua ngay
       </button>
     </section>

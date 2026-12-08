@@ -1,57 +1,58 @@
-
 import type { Product } from "../data/products";
 
-// Lọc sản phẩm theo tên và danh mục
+export type SortOrder = "asc" | "desc";
+
+export type ProductFilter = {
+  keyword?: string;
+  category?: string;
+  maxPrice?: number;
+  sort?: SortOrder;
+};
+
+export function getCategories(products: Product[]): string[] {
+  return [...new Set(products.map((p) => p.category))];
+}
+
 export function filterProducts(
   products: Product[],
-  keyword: string = "",
-  category: string = "Tất cả"
+  filter: ProductFilter = {}
 ): Product[] {
-  return products.filter((product) => {
-    const matchName = product.name
-      .toLowerCase()
-      .includes(keyword.toLowerCase());
+  const { keyword = "", category, maxPrice, sort } = filter;
+  const kw = keyword.trim().toLowerCase();
 
-    const matchCategory =
-      category === "Tất cả" ||
-      product.category === category;
+  const result = products.filter((p) => {
+    const matchKeyword = p.name.toLowerCase().includes(kw);
+    const matchCategory = !category || p.category === category;
+    const matchPrice = maxPrice === undefined || p.price <= maxPrice;
 
-    return matchName && matchCategory;
+    return matchKeyword && matchCategory && matchPrice;
   });
+
+  if (sort === "asc") {
+    return [...result].sort((a, b) => a.price - b.price);
+  }
+
+  if (sort === "desc") {
+    return [...result].sort((a, b) => b.price - a.price);
+  }
+
+  return result;
 }
 
-// Lấy danh sách danh mục
-export function getCategories(products: Product[]): string[] {
-  return [
-    "Tất cả",
-    ...new Set(products.map((product) => product.category))
-  ];
-}
-
-// Tìm sản phẩm theo khoảng giá
+// Bài tập về nhà Lab 2
 export function searchByPriceRange(
   products: Product[],
-  minPrice: number,
-  maxPrice: number
+  min: number,
+  max: number
 ): Product[] {
-  return products.filter(
-    (product) =>
-      product.price >= minPrice &&
-      product.price <= maxPrice
-  );
+  return products.filter((p) => p.price >= min && p.price <= max);
 }
 
-// Nhóm sản phẩm theo danh mục
 export function groupByCategory(
   products: Product[]
-): Record<string, Product[]> {
-  return products.reduce((groups, product) => {
-    if (!groups[product.category]) {
-      groups[product.category] = [];
-    }
-
-    groups[product.category].push(product);
-
-    return groups;
-  }, {} as Record<string, Product[]>);
+): Record<string, number> {
+  return products.reduce<Record<string, number>>((acc, p) => {
+    acc[p.category] = (acc[p.category] ?? 0) + 1;
+    return acc;
+  }, {});
 }
